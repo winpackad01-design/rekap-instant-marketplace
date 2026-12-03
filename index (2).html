@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekap Pengiriman Marketplace</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --panel-soft: #f0f3f7;
+      --text: #1d2630;
+      --muted: #647180;
+      --line: #dce2e8;
+      --accent: #0f8f7a;
+      --accent-strong: #0a6f61;
+      --danger: #b42318;
+      --shadow: 0 18px 50px rgba(31, 42, 55, 0.08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, rgba(15, 143, 122, 0.08), rgba(246, 247, 249, 0) 300px), var(--bg);
+      color: var(--text);
+    }
+    button, input, select { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    .app { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 36px; }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 42px); line-height: 1.05; letter-spacing: 0; }
+    .subtitle { margin: 0; color: var(--muted); max-width: 680px; line-height: 1.5; }
+    .clock {
+      min-width: 240px;
+      padding: 14px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .clock span { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .clock strong { display: block; margin-top: 4px; font-size: 18px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+    .input-panel { padding: 18px; }
+    .section-title { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: 0; }
+    .hint { margin: 0; color: var(--muted); font-size: 13px; }
+    .market-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 4px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .tab { min-height: 46px; border-radius: 6px; background: transparent; color: var(--muted); font-weight: 700; }
+    .tab.active { background: var(--panel); color: var(--accent-strong); box-shadow: 0 5px 16px rgba(31, 42, 55, 0.08); }
+    .quick-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .import-box {
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+    .import-format {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .import-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 10px;
+    }
+    label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 11px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 143, 122, 0.14); }
+    .service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .service-input { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .service-input label { color: var(--text); font-size: 14px; line-height: 1.3; }
+    .service-input input { margin-top: 9px; font-size: 20px; font-weight: 750; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .button-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 7px;
+      padding: 10px 14px;
+      font-weight: 760;
+      background: var(--panel-soft);
+      color: var(--text);
+    }
+    .btn svg { width: 17px; height: 17px; stroke-width: 2.2; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-strong); }
+    .btn.danger { color: var(--danger); background: #fff1f0; }
+    .summary { display: grid; gap: 14px; }
+    .total-card { padding: 16px; }
+    .total-value { display: block; margin: 8px 0 4px; font-size: 42px; font-weight: 850; line-height: 1; color: var(--accent-strong); }
+    .breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .metric { padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-soft); }
+    .metric span { display: block; color: var(--muted); font-size: 12px; }
+    .metric strong { display: block; margin-top: 5px; font-size: 24px; }
+    .service-summary { display: grid; gap: 10px; margin-top: 14px; }
+    .pdf-options { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .pdf-options label { margin-top: 10px; }
+    .service-picker {
+      display: grid;
+      gap: 6px;
+      max-height: 210px;
+      overflow: auto;
+      margin-top: 10px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .service-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .service-check input {
+      width: 16px;
+      min-height: 16px;
+      height: 16px;
+      padding: 0;
+    }
+    .service-check span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .history-panel { overflow: hidden; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .filter-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 14px; }
+    .table-wrap { overflow: auto; max-height: 430px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; z-index: 1; background: #f9fafb; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.number { text-align: right; font-weight: 750; }
+    .empty { padding: 28px 16px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: min(360px, calc(100% - 36px));
+      padding: 13px 15px;
+      border-radius: 8px;
+      background: #102a27;
+      color: #fff;
+      box-shadow: var(--shadow);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: 180ms ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .print-report { display: none; }
+    .report-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      box-sizing: border-box;
+      padding: 8mm 6mm;
+      background: #fff;
+      color: #000;
+      font-family: Arial, sans-serif;
+      page-break-after: always;
+    }
+    .report-sheet:last-child { page-break-after: auto; }
+    .report-title-cell {
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.05;
+      font-weight: 800;
+    }
+    .report-date-cell {
+      text-align: center;
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 800;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.5px;
+      line-height: 1.05;
+    }
+    .report-table th,
+    .report-table td {
+      border: 1.2px solid #000;
+      padding: .45mm .35mm;
+      height: 4.45mm;
+      text-align: center;
+      vertical-align: middle;
+      white-space: normal;
+    }
+    .report-table .service-cell {
+      text-align: left;
+      font-weight: 500;
+    }
+    .report-table .section-cell,
+    .report-table .total-label {
+      text-align: left;
+      font-weight: 800;
+      background: #f5f5f5;
+    }
+    .report-table .total-row td {
+      font-weight: 800;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #fff;
+      }
+      body > :not(.print-report) {
+        display: none !important;
+      }
+      .print-report {
+        display: block;
+      }
+    }
+    @media (max-width: 920px) {
+      header, .layout { grid-template-columns: 1fr; }
+      .clock { min-width: 0; }
+    }
+    @media (max-width: 620px) {
+      .app { width: min(100% - 20px, 1180px); padding-top: 16px; }
+      .quick-row, .service-grid, .breakdown, .filter-row, .import-row { grid-template-columns: 1fr; }
+      .actions { display: grid; }
+      .button-group, .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Rekap Pengiriman Marketplace</h1>
+        <p class="subtitle">Input jumlah pengiriman manual per marketplace, simpan riwayat, lalu ekspor CSV saat perlu dicocokkan dengan sistem.</p>
+      </div>
+      <div class="clock" aria-live="polite">
+        <span>Tanggal dan jam sekarang</span>
+        <strong id="liveClock">Memuat...</strong>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="panel input-panel">
+        <div class="section-title">
+          <div>
+            <h2>Input Rekap</h2>
+            <p class="hint">Kolom kosong otomatis dihitung sebagai 0.</p>
+          </div>
+        </div>
+
+        <div class="market-tabs" role="tablist" aria-label="Marketplace">
+          <button class="tab active" type="button" data-market="Shopee">Shopee</button>
+          <button class="tab" type="button" data-market="TikTok">TikTok</button>
+          <button class="tab" type="button" data-market="Lazada">Lazada</button>
+        </div>
+
+        <div class="quick-row">
+          <label>
+            Marketplace
+            <select id="marketplaceSelect">
+              <option value="Shopee">Shopee</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Lazada">Lazada</option>
+            </select>
+          </label>
+          <label>
+            Catatan
+            <input id="noteInput" type="text" placeholder="Opsional, mis. shift pagi">
+          </label>
+        </div>
+
+        <div class="import-box">
+          <h2>Import Rekap</h2>
+          <p class="hint">Pilih file Excel/CSV dari sistem. Data akan masuk ke tanggal yang dipilih di Ringkasan Tanggal.</p>
+          <ul class="import-format">
+            <li>Format sistem terbaca: kolom <b>Nama Marketplace</b>, <b>Nama Ekspedisi</b>, <b>Jumlah Transaksi</b>.</li>
+            <li>Format template juga bisa: kolom <b>Marketplace</b>, <b>Ekspedisi/Layanan</b>, <b>Jumlah/Qty</b>.</li>
+            <li>Format matrix seperti template juga bisa: bagian Shopee/TikTok/Lazada, nama ekspedisi di kiri, angka di kolom kanan.</li>
+            <li>Upload cukup sekali untuk semua marketplace, nanti aplikasi membagi otomatis.</li>
+          </ul>
+          <div class="import-row">
+            <label>
+              File Excel / CSV
+              <input id="importFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv">
+            </label>
+            <div class="button-group">
+              <button class="btn" type="button" id="downloadTemplateBtn">Unduh Format</button>
+              <button class="btn" type="button" id="clearImportBtn">Reset file</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="recapForm">
+          <div class="service-grid" id="serviceGrid"></div>
+          <div class="actions">
+            <button class="btn danger" type="button" id="resetFormBtn">Kosongkan</button>
+            <div class="button-group">
+              <button class="btn" type="button" id="exportBtn">Ekspor CSV</button>
+              <button class="btn" type="button" id="exportPdfBtn">Ekspor PDF</button>
+              <button class="btn primary" type="submit">Simpan Rekap</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="summary">
+        <div class="panel total-card">
+          <h2>Ringkasan Tanggal</h2>
+          <p class="hint" id="historyCount">0 rekap di tanggal ini</p>
+          <div class="filter-row">
+            <label>
+              Filter tanggal
+              <input id="filterDateInput" type="date">
+            </label>
+            <button class="btn" type="button" id="todayFilterBtn">Hari ini</button>
+          </div>
+          <div class="breakdown">
+            <div class="metric"><span>Shopee tanggal pilihan</span><strong id="shopeeToday">0</strong></div>
+            <div class="metric"><span>TikTok tanggal pilihan</span><strong id="tiktokToday">0</strong></div>
+            <div class="metric"><span>Lazada tanggal pilihan</span><strong id="lazadaToday">0</strong></div>
+          </div>
+          <p class="hint" style="margin-top: 14px;">Total input saat ini</p>
+          <strong class="total-value" id="currentTotal">0</strong>
+          <p class="hint" id="activeMarketHint">Rincian Shopee tanggal pilihan</p>
+          <div class="service-summary" id="currentServiceSummary"></div>
+          <div class="pdf-options">
+            <h2>Opsi PDF</h2>
+            <label>
+              Ekspedisi yang ditampilkan
+              <select id="pdfModeSelect">
+                <option value="nonInstant">Selain Instant</option>
+                <option value="all">Semua ekspedisi</option>
+                <option value="instant">Instant saja</option>
+                <option value="custom">Custom checklist</option>
+              </select>
+            </label>
+            <div class="service-picker" id="reportServicePicker"></div>
+          </div>
+        </div>
+
+        <div class="panel history-panel">
+          <div class="history-head">
+            <div>
+              <h2>Riwayat</h2>
+              <p class="hint">Mengikuti filter tanggal di atas.</p>
+            </div>
+            <button class="btn danger" type="button" id="clearHistoryBtn" title="Hapus semua riwayat">Hapus</button>
+          </div>
+          <div id="historyArea"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="print-report" id="printReport"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    const services = {
+      Shopee: [
+        "GrabExpress Instant",
+        "GrabExpress Instant Prioritas",
+        "SPX Instant",
+        "SPX Instant Prioritas",
+        "Gosend Instant",
+        "Gosend Instant Prioritas",
+        "SPX Hemat",
+        "SPX Standard",
+        "JNE Reguler",
+        "JNE Trucking (JTR)",
+        "JNE YES",
+        "J&T Cargo"
+      ],
+      TikTok: [
+        "Grab",
+        "Gojek",
+        "Anteraja",
+        "J&T Express",
+        "J&T-MP",
+        "J&T Cargo",
+        "JNE Express Standard ID",
+        "JNE Cargo",
+        "JNE-MP",
+        "IDX",
+        "SiCepat"
+      ],
+      Lazada: [
+        "LEX ID",
+        "NinjaVanID",
+        "J&T",
+        "JNE Trucking (JTR)"
+      ]
+    };
+
+    const reportColumns = [
+      { key: "std", label: "STD" },
+      { key: "jtExp", label: "J&T<br>Exp." },
+      { key: "jtCargo", label: "J&T<br>Carg." },
+      { key: "jne", label: "JNE" },
+      { key: "idExp", label: "ID EXP" },
+      { key: "lex", label: "LEX" },
+      { key: "anter", label: "Anter" },
+      { key: "sicepat", label: "Sicepat" },
+      { key: "ninja", label: "Ninja" },
+      { key: "instant", label: "Inst." }
+    ];
+
+    const reportColumnByService = {
+      "GrabExpress Instant": "instant",
+      "GrabExpress Instant Prioritas": "instant",
+      "SPX Instant": "instant",
+      "SPX Instant Prioritas": "instant",
+      "Gosend Instant": "instant",
+      "Gosend Instant Prioritas": "instant",
+      "SPX Hemat": "std",
+      "SPX Standard": "std",
+      "JNE Reguler": "jne",
+      "JNE Trucking (JTR)": "jne",
+      "JNE YES": "jne",
+      "J&T Cargo": "jtCargo",
+      "Grab": "instant",
+      "Gojek": "instant",
+      "J&T Express": "jtExp",
+      "J&T-MP": "jtExp",
+      "JNE Express Standard ID": "jne",
+      "JNE Cargo": "jne",
+      "JNE-MP": "jne",
+      "IDX": "idExp",
+      "Anteraja": "anter",
+      "SiCepat": "sicepat",
+      "LEX ID": "lex",
+      "NinjaVanID": "ninja",
+      "J&T": "jtCargo"
+    };
+
+    // Konfigurasi Supabase untuk database bersama.
+    // Publishable key aman digunakan di browser jika RLS aktif dan policy sudah dikonfigurasi.
+    const SUPABASE_URL = "https://kikgepvxfgvfonlmewzw.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NUqfM6-CjrZk-kcmUFb9QQ_x9nP6mTE";
+    const TABLE_NAME = "shipping_recaps";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const grid = document.getElementById("serviceGrid");
+    const tabs = document.querySelectorAll(".tab");
+    const marketplaceSelect = document.getElementById("marketplaceSelect");
+    const form = document.getElementById("recapForm");
+    const importFileInput = document.getElementById("importFileInput");
+    const currentTotal = document.getElementById("currentTotal");
+    const currentServiceSummary = document.getElementById("currentServiceSummary");
+    const activeMarketHint = document.getElementById("activeMarketHint");
+    const noteInput = document.getElementById("noteInput");
+    const historyArea = document.getElementById("historyArea");
+    const historyCount = document.getElementById("historyCount");
+    const shopeeToday = document.getElementById("shopeeToday");
+    const tiktokToday = document.getElementById("tiktokToday");
+    const lazadaToday = document.getElementById("lazadaToday");
+    const filterDateInput = document.getElementById("filterDateInput");
+    const pdfModeSelect = document.getElementById("pdfModeSelect");
+    const reportServicePicker = document.getElementById("reportServicePicker");
+    const printReport = document.getElementById("printReport");
+    const toast = document.getElementById("toast");
+    let currentMarket = "Shopee";
+    let records = [];
+    let realtimeChannel = null;
+
+    function formatDateTime(date) {
+      return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
+    }
+
+    function formatDateOnly(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function updateClock() {
+      document.getElementById("liveClock").textContent = formatDateTime(new Date());
+    }
+
+    function createRecordId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, character => {
+        const random = Math.random() * 16 | 0;
+        return (character === "x" ? random : (random & 3 | 8)).toString(16);
+      });
+    }
+
+    function toDatabaseRecord(record) {
+      return {
+        id: record.id,
+        created_at: record.createdAt,
+        date: record.date,
+        marketplace: record.marketplace,
+        note: record.note || "",
+        items: record.items || [],
+        total: Number(record.total || 0)
+      };
+    }
+
+    function fromDatabaseRecord(record) {
+      return {
+        id: record.id,
+        createdAt: record.created_at,
+        date: record.date,
+        marketplace: record.marketplace,
+        note: record.note || "",
+        items: Array.isArray(record.items) ? record.items : [],
+        total: Number(record.total || 0)
+      };
+    }
+
+    async function loadRecords() {
+      const { data, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .select("id, created_at, date, marketplace, note, items, total")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      records = (data || []).map(fromDatabaseRecord);
+      renderHistory();
+    }
+
+    async function saveRecords() {
+      if (!records.length) return;
+      const { error } = await supabaseClient
+        .from(TABLE_NAME)
+        .upsert(records.map(toDatabaseRecord), { onConflict: "id" });
+      if (error) throw error;
+    }
+
+    function subscribeToRealtime() {
+      if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+      realtimeChannel = supabaseClient
+        .channel("shipping-recaps-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME }, async () => {
+          try {
+            await loadRecords();
+          } catch (error) {
+            console.error("Gagal memperbarui data realtime:", error);
+            showToast("Gagal memuat pembaruan data. Periksa koneksi internet.");
+          }
+        })
+        .subscribe(status => {
+          if (status === "SUBSCRIBED") console.info("Supabase Realtime terhubung.");
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.error("Koneksi Realtime bermasalah:", status);
+            showToast("Realtime terputus. Coba muat ulang halaman.");
+          }
+        });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function normalizeText(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "")
+        .trim();
+    }
+
+    function marketFromText(value) {
+      const key = normalizeText(String(value || "").replace(/wrap\s*it\s*now/ig, ""));
+      if (key.includes("shopee")) return "Shopee";
+      if (key.includes("tiktok") || key === "tt" || key === "tiktokshop") return "TikTok";
+      if (key.includes("lazada")) return "Lazada";
+      return "";
+    }
+
+    function serviceLookup() {
+      const aliases = {};
+      Object.entries(services).forEach(([market, marketServices]) => {
+        marketServices.forEach(service => {
+          aliases[`${market}::${normalizeText(service)}`] = service;
+        });
+      });
+
+      const extraAliases = {
+        "Shopee::jne": "JNE Reguler",
+        "Shopee::jtr": "JNE Trucking (JTR)",
+        "Shopee::grabexpressinstantpriority": "GrabExpress Instant Prioritas",
+        "Shopee::grabinstant": "GrabExpress Instant",
+        "Shopee::grabinstantpriority": "GrabExpress Instant Prioritas",
+        "Shopee::spxinstantpriority": "SPX Instant Prioritas",
+        "Shopee::gosendinstantpriority": "Gosend Instant Prioritas",
+        "Shopee::jt": "J&T Cargo",
+        "TikTok::jtexpress": "J&T Express",
+        "TikTok::jt": "J&T Express",
+        "TikTok::jtmp": "J&T-MP",
+        "TikTok::jneexpressstandardid": "JNE Express Standard ID",
+        "TikTok::jnecargomp": "JNE Cargo",
+        "Lazada::lex": "LEX ID",
+        "Lazada::ninjavan": "NinjaVanID",
+        "Lazada::jt": "J&T"
+      };
+      return { ...aliases, ...extraAliases };
+    }
+
+    function serviceFromText(market, value) {
+      const lookup = serviceLookup();
+      const key = normalizeText(value);
+      return lookup[`${market}::${key}`] || "";
+    }
+
+    function parseNumber(value) {
+      if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+      const cleaned = String(value || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "");
+      const parsed = Number(cleaned);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function selectedDateTimeIso() {
+      const [year, month, day] = getSelectedDate().split("-").map(Number);
+      const now = new Date();
+      return new Date(year, month - 1, day, now.getHours(), now.getMinutes(), now.getSeconds()).toISOString();
+    }
+
+    function serviceKey(market, service) {
+      return `${market}::${service}`;
+    }
+
+    function isInstantService(service) {
+      return (reportColumnByService[service] || "") === "instant";
+    }
+
+    function allServiceEntries() {
+      return Object.entries(services).flatMap(([market, marketServices]) =>
+        marketServices.map(service => ({ market, service, key: serviceKey(market, service) }))
+      );
+    }
+
+    function serviceMatchesPdfMode(service, mode) {
+      if (mode === "instant") return isInstantService(service);
+      if (mode === "nonInstant") return !isInstantService(service);
+      return true;
+    }
+
+    function renderReportServicePicker() {
+      const mode = pdfModeSelect.value;
+      reportServicePicker.innerHTML = allServiceEntries().map(entry => {
+        const checked = mode === "custom" ? true : serviceMatchesPdfMode(entry.service, mode);
+        return `
+          <label class="service-check">
+            <input type="checkbox" value="${escapeHtml(entry.key)}" ${checked ? "checked" : ""}>
+            <span>${escapeHtml(entry.market)}</span> ${escapeHtml(entry.service)}
+          </label>
+        `;
+      }).join("");
+    }
+
+    function selectedReportKeys() {
+      return new Set(Array.from(reportServicePicker.querySelectorAll("input:checked")).map(input => input.value));
+    }
+
+    function setMarketplace(market) {
+      currentMarket = market;
+      marketplaceSelect.value = market;
+      tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.market === market));
+      activeMarketHint.textContent = `Rincian ${market} tanggal pilihan`;
+      renderInputs();
+      updateCurrentTotal();
+      updateTodayMetrics();
+    }
+
+    function renderInputs() {
+      grid.innerHTML = "";
+      services[currentMarket].forEach(service => {
+        const wrap = document.createElement("div");
+        wrap.className = "service-input";
+        wrap.innerHTML = `<label>${service}<input type="number" inputmode="numeric" min="0" step="1" data-service="${service}" placeholder="0"></label>`;
+        grid.appendChild(wrap);
+      });
+    }
+
+    function getInputRows() {
+      return Array.from(grid.querySelectorAll("input")).map(input => ({
+        service: input.dataset.service,
+        qty: Math.max(0, Number.parseInt(input.value || "0", 10) || 0)
+      }));
+    }
+
+    function updateCurrentTotal() {
+      const rows = getInputRows();
+      const total = rows.reduce((sum, row) => sum + row.qty, 0);
+      currentTotal.textContent = total.toLocaleString("id-ID");
+    }
+
+    function sumByService(rows, matcher) {
+      return rows
+        .filter(row => matcher(row.service))
+        .reduce((sum, row) => sum + row.qty, 0);
+    }
+
+    function metricHtml(label, value) {
+      return `<div class="metric"><span>${label}</span><strong>${value.toLocaleString("id-ID")}</strong></div>`;
+    }
+
+    function getSelectedDate() {
+      return filterDateInput.value || formatDateOnly(new Date());
+    }
+
+    function getSelectedRows(market) {
+      const selectedDate = getSelectedDate();
+      return records
+        .filter(record => record.date === selectedDate && record.marketplace === market)
+        .flatMap(record => record.items || []);
+    }
+
+    function renderSavedServiceSummary() {
+      const rows = getSelectedRows(currentMarket);
+      currentServiceSummary.innerHTML = services[currentMarket]
+        .map(service => metricHtml(`${service}`, sumByService(rows, rowService => rowService === service)))
+        .join("");
+    }
+
+    function clearForm() {
+      grid.querySelectorAll("input").forEach(input => input.value = "");
+      noteInput.value = "";
+      updateCurrentTotal();
+    }
+
+    function renderHistory() {
+      const selectedDate = getSelectedDate();
+      const filteredRecords = records.filter(record => record.date === selectedDate);
+      historyCount.textContent = `${filteredRecords.length} rekap di tanggal ini`;
+      if (!filteredRecords.length) {
+        historyArea.innerHTML = '<div class="empty">Belum ada rekap di tanggal ini.</div>';
+        updateTodayMetrics();
+        return;
+      }
+      const rows = [...filteredRecords].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(record => {
+        const serviceText = record.items.filter(item => item.qty > 0).map(item => `${item.service}: ${item.qty}`).join(" | ") || "-";
+        return `
+          <tr>
+            <td>${formatDateTime(new Date(record.createdAt))}</td>
+            <td>${record.marketplace}</td>
+            <td>${record.note || "-"}</td>
+            <td>${serviceText}</td>
+            <td class="number">${record.total.toLocaleString("id-ID")}</td>
+            <td><button class="btn danger" type="button" data-delete="${record.id}">Hapus</button></td>
+          </tr>
+        `;
+      }).join("");
+      historyArea.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>Marketplace</th><th>Catatan</th><th>Rincian</th><th>Total</th><th>Aksi</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+      updateTodayMetrics();
+    }
+
+    function updateTodayMetrics() {
+      const selectedDate = getSelectedDate();
+      const totals = records.reduce((acc, record) => {
+        if (record.date === selectedDate) acc[record.marketplace] = (acc[record.marketplace] || 0) + record.total;
+        return acc;
+      }, {});
+      shopeeToday.textContent = (totals.Shopee || 0).toLocaleString("id-ID");
+      tiktokToday.textContent = (totals.TikTok || 0).toLocaleString("id-ID");
+      lazadaToday.textContent = (totals.Lazada || 0).toLocaleString("id-ID");
+      renderSavedServiceSummary();
+    }
+
+    function makeCsv() {
+      const lines = [["Tanggal", "Jam", "Marketplace", "Layanan", "Jumlah", "Catatan", "Total Rekap"]];
+      const selectedDate = getSelectedDate();
+      records.filter(record => record.date === selectedDate).forEach(record => {
+        const created = new Date(record.createdAt);
+        const date = formatDateOnly(created);
+        const time = created.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        record.items.forEach(item => lines.push([date, time, record.marketplace, item.service, item.qty, record.note || "", record.total]));
+      });
+      return lines.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+    }
+
+    function exportCsv() {
+      const hasData = records.some(record => record.date === getSelectedDate());
+      if (!hasData) {
+        showToast("Belum ada data di tanggal ini untuk CSV.");
+        return;
+      }
+      const blob = new Blob([makeCsv()], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `rekap-pengiriman-${getSelectedDate()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("CSV berhasil dibuat.");
+    }
+
+    function csvEscape(value) {
+      return `"${String(value ?? "").replaceAll('"', '""')}"`;
+    }
+
+    function downloadImportTemplate() {
+      const rows = [["Marketplace", "Ekspedisi", "Jumlah", "Catatan"]];
+      Object.entries(services).forEach(([market, marketServices]) => {
+        marketServices.forEach(service => {
+          rows.push([market, service, "", ""]);
+        });
+      });
+      const csv = rows.map(row => row.map(csvEscape).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "format-import-rekap-pengiriman.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Format import berhasil diunduh.");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function formatReportDate(dateText) {
+      const [year, month, day] = dateText.split("-");
+      return `${day}/${month}/${year}`;
+    }
+
+    function serviceQtyByColumn(market, service) {
+      const selectedDate = getSelectedDate();
+      const qty = records
+        .filter(record => record.date === selectedDate && record.marketplace === market)
+        .flatMap(record => record.items || [])
+        .filter(item => item.service === service)
+        .reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      const col = reportColumnByService[service] || "std";
+      return { qty, col };
+    }
+
+    function activeReportColumns(selectedKeys) {
+      const usedColumns = new Set();
+      allServiceEntries()
+        .filter(entry => selectedKeys.has(entry.key))
+        .forEach(entry => usedColumns.add(reportColumnByService[entry.service] || "std"));
+      return reportColumns.filter(column => usedColumns.has(column.key));
+    }
+
+    function reportServiceRow(market, service, columns) {
+      const { qty, col } = serviceQtyByColumn(market, service);
+      const cells = columns.map(column => `<td>${column.key === col && qty > 0 ? qty.toLocaleString("id-ID") : ""}</td>`).join("");
+      return `<tr><td class="service-cell">${escapeHtml(service)}</td>${cells}</tr>`;
+    }
+
+    function reportSectionRows(market, selectedKeys, columns) {
+      const selectedServices = services[market].filter(service => selectedKeys.has(serviceKey(market, service)));
+      if (!selectedServices.length) return "";
+      return [
+        `<tr><td class="section-cell" colspan="${columns.length + 1}">${escapeHtml(market)}</td></tr>`,
+        ...selectedServices.map(service => reportServiceRow(market, service, columns))
+      ].join("");
+    }
+
+    function reportTotalsRow(selectedKeys, columns) {
+      const selectedDate = getSelectedDate();
+      const totals = Object.fromEntries(columns.map(column => [column.key, 0]));
+      records
+        .filter(record => record.date === selectedDate)
+        .flatMap(record => (record.items || []).map(item => ({ ...item, market: record.marketplace })))
+        .filter(item => selectedKeys.has(serviceKey(item.market, item.service)))
+        .forEach(item => {
+          const col = reportColumnByService[item.service] || "std";
+          totals[col] += Number(item.qty || 0);
+        });
+      return `
+        <tr class="total-row">
+          <td class="total-label">Total</td>
+          ${columns.map(column => `<td>${totals[column.key].toLocaleString("id-ID")}</td>`).join("")}
+        </tr>
+      `;
+    }
+
+    function reportPage(markets, selectedKeys, columns, includeTotals) {
+      const headerColumns = columns.map(column => `<th>${column.label}</th>`).join("");
+      const span = columns.length + 1;
+      const serviceWidth = columns.length >= 9 ? 29 : 34;
+      const valueWidth = (100 - serviceWidth) / Math.max(columns.length, 1);
+      const colgroup = `
+        <colgroup>
+          <col style="width: ${serviceWidth}%">
+          ${columns.map(() => `<col style="width: ${valueWidth}%">`).join("")}
+        </colgroup>
+      `;
+      return `
+        <div class="report-sheet">
+          <table class="report-table">
+            ${colgroup}
+            <thead>
+              <tr><th class="report-title-cell" colspan="${span}">REKAP PENGIRIMAN MARKETPLACE</th></tr>
+              <tr><th class="report-date-cell" colspan="${span}">${formatReportDate(getSelectedDate())}</th></tr>
+              <tr><th colspan="${span}"></th></tr>
+              <tr><th class="service-cell">EKSPEDISI</th>${headerColumns}</tr>
+            </thead>
+            <tbody>
+              ${markets.map(market => reportSectionRows(market, selectedKeys, columns)).join("")}
+              ${includeTotals ? reportTotalsRow(selectedKeys, columns) : ""}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildPdfReport() {
+      const selectedKeys = selectedReportKeys();
+      const columns = activeReportColumns(selectedKeys);
+      printReport.innerHTML = reportPage(["Shopee", "TikTok", "Lazada"], selectedKeys, columns, true);
+    }
+
+    function exportPdf() {
+      const selectedDate = getSelectedDate();
+      const hasData = records.some(record => record.date === selectedDate);
+      if (!hasData) {
+        showToast("Belum ada data di tanggal ini untuk PDF.");
+        return;
+      }
+      if (!selectedReportKeys().size) {
+        showToast("Pilih minimal satu ekspedisi untuk PDF.");
+        return;
+      }
+      buildPdfReport();
+      window.print();
+    }
+
+    function parseDelimitedText(text, delimiter) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+        if (char === '"' && quoted && next === '"') {
+          cell += '"';
+          i += 1;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === delimiter && !quoted) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+      row.push(cell);
+      rows.push(row);
+      return rows.filter(items => items.some(item => String(item).trim() !== ""));
+    }
+
+    function detectHeaderImport(rows) {
+      for (let rowIndex = 0; rowIndex < Math.min(rows.length, 25); rowIndex += 1) {
+        const normalized = rows[rowIndex].map(normalizeText);
+        const marketIndex = normalized.findIndex(value => ["marketplace", "namamarketplace", "market", "platform", "toko"].includes(value));
+        const serviceIndex = normalized.findIndex(value => ["layanan", "ekspedisi", "namaekspedisi", "kurir", "shipping", "service", "logistik"].includes(value));
+        const qtyIndex = normalized.findIndex(value => ["jumlah", "jumlahtransaksi", "qty", "quantity", "total", "pcs"].includes(value));
+        if (serviceIndex >= 0 && qtyIndex >= 0) {
+          return { rowIndex, marketIndex, serviceIndex, qtyIndex };
+        }
+      }
+      return null;
+    }
+
+    function emptyImportGroup() {
+      return Object.fromEntries(Object.keys(services).map(market => [market, Object.fromEntries(services[market].map(service => [service, 0]))]));
+    }
+
+    function addImportedQty(grouped, market, service, qty) {
+      if (!market || !service || qty <= 0) return;
+      grouped[market][service] = (grouped[market][service] || 0) + qty;
+    }
+
+    function groupedFromHeaderRows(rows, header) {
+      const grouped = emptyImportGroup();
+      let fallbackMarket = currentMarket;
+      for (let i = header.rowIndex + 1; i < rows.length; i += 1) {
+        const row = rows[i];
+        const explicitMarket = header.marketIndex >= 0 ? marketFromText(row[header.marketIndex]) : "";
+        const market = explicitMarket || fallbackMarket;
+        if (explicitMarket) fallbackMarket = explicitMarket;
+        const service = serviceFromText(market, row[header.serviceIndex]);
+        const qty = parseNumber(row[header.qtyIndex]);
+        addImportedQty(grouped, market, service, qty);
+      }
+      return grouped;
+    }
+
+    function groupedFromMatrixRows(rows) {
+      const grouped = emptyImportGroup();
+      let market = "";
+      rows.forEach(row => {
+        const firstCell = row[0];
+        const detectedMarket = marketFromText(firstCell);
+        if (detectedMarket) {
+          market = detectedMarket;
+          return;
+        }
+        if (!market) return;
+        const service = serviceFromText(market, firstCell);
+        if (!service) return;
+        const qty = row.slice(1).reduce((sum, cell) => sum + parseNumber(cell), 0);
+        addImportedQty(grouped, market, service, qty);
+      });
+      return grouped;
+    }
+
+    async function importGroupedRecords(grouped, fileName) {
+      let importedCount = 0;
+      Object.entries(grouped).forEach(([market, serviceTotals]) => {
+        const items = services[market].map(service => ({ service, qty: Math.max(0, Math.round(serviceTotals[service] || 0)) }));
+        const total = items.reduce((sum, item) => sum + item.qty, 0);
+        if (total <= 0) return;
+        records.push({
+          id: createRecordId(),
+          createdAt: selectedDateTimeIso(),
+          date: getSelectedDate(),
+          marketplace: market,
+          note: `Import: ${fileName}`,
+          items,
+          total
+        });
+        importedCount += 1;
+      });
+      if (!importedCount) {
+        showToast("Tidak ada ekspedisi yang cocok dari file import.");
+        return;
+      }
+      try {
+        await saveRecords();
+        renderHistory();
+        showToast(`${importedCount} rekap berhasil disimpan ke database.`);
+      } catch (error) {
+        console.error("Gagal menyimpan hasil import:", error);
+        showToast(`Import gagal disimpan: ${error.message || "periksa koneksi/database"}`);
+      }
+    }
+
+    function importRows(rows, fileName) {
+      const header = detectHeaderImport(rows);
+      const grouped = header ? groupedFromHeaderRows(rows, header) : groupedFromMatrixRows(rows);
+      importGroupedRecords(grouped, fileName);
+    }
+
+    function importDelimitedFile(file, text) {
+      const delimiter = file.name.toLowerCase().endsWith(".tsv") ? "\t" : ",";
+      importRows(parseDelimitedText(text, delimiter), file.name);
+    }
+
+    function importWorkbookFile(file, arrayBuffer) {
+      if (!window.XLSX) {
+        showToast("Parser Excel belum termuat. Simpan file sebagai CSV atau coba saat internet aktif.");
+        return;
+      }
+      const workbook = XLSX.read(arrayBuffer, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });
+      importRows(rows, file.name);
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const fileName = file.name.toLowerCase();
+      const reader = new FileReader();
+      reader.onerror = () => showToast("File import gagal dibaca.");
+      if (fileName.endsWith(".csv") || fileName.endsWith(".tsv")) {
+        reader.onload = () => importDelimitedFile(file, String(reader.result || ""));
+        reader.readAsText(file);
+        return;
+      }
+      reader.onload = () => importWorkbookFile(file, reader.result);
+      reader.readAsArrayBuffer(file);
+    }
+
+    tabs.forEach(tab => tab.addEventListener("click", () => setMarketplace(tab.dataset.market)));
+    marketplaceSelect.addEventListener("change", event => setMarketplace(event.target.value));
+    grid.addEventListener("input", updateCurrentTotal);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const items = getInputRows();
+      const total = items.reduce((sum, row) => sum + row.qty, 0);
+      if (total === 0) {
+        showToast("Isi minimal satu jumlah pengiriman dulu.");
+        return;
+      }
+      const now = new Date();
+      const record = {
+        id: createRecordId(),
+        createdAt: now.toISOString(),
+        date: formatDateOnly(now),
+        marketplace: currentMarket,
+        note: noteInput.value.trim(),
+        items,
+        total
+      };
+      records.push(record);
+      try {
+        await saveRecords();
+        clearForm();
+        renderHistory();
+        showToast("Rekap tersimpan ke database online.");
+      } catch (error) {
+        records = records.filter(item => item.id !== record.id);
+        console.error("Gagal menyimpan rekap:", error);
+        showToast(`Rekap gagal disimpan: ${error.message || "periksa koneksi/database"}`);
+      }
+    });
+    document.getElementById("resetFormBtn").addEventListener("click", clearForm);
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+    document.getElementById("exportPdfBtn").addEventListener("click", exportPdf);
+    importFileInput.addEventListener("change", handleImportFile);
+    document.getElementById("downloadTemplateBtn").addEventListener("click", downloadImportTemplate);
+    document.getElementById("clearImportBtn").addEventListener("click", () => {
+      importFileInput.value = "";
+      showToast("File import direset.");
+    });
+    pdfModeSelect.addEventListener("change", renderReportServicePicker);
+    reportServicePicker.addEventListener("change", () => {
+      pdfModeSelect.value = "custom";
+    });
+    filterDateInput.addEventListener("change", renderHistory);
+    document.getElementById("todayFilterBtn").addEventListener("click", () => {
+      filterDateInput.value = formatDateOnly(new Date());
+      renderHistory();
+    });
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      if (!records.length || !window.confirm("Hapus semua riwayat rekap untuk seluruh pengguna? Tindakan ini tidak bisa dibatalkan.")) return;
+      const { error } = await supabaseClient
+        .from(TABLE_NAME)
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000");
+      if (error) {
+        console.error("Gagal menghapus seluruh riwayat:", error);
+        showToast(`Gagal menghapus riwayat: ${error.message}`);
+        return;
+      }
+      records = [];
+      renderHistory();
+      showToast("Seluruh riwayat berhasil dihapus dari database.");
+    });
+    historyArea.addEventListener("click", async event => {
+      const button = event.target.closest("[data-delete]");
+      if (!button) return;
+      const recordId = button.dataset.delete;
+      if (!window.confirm("Hapus rekap ini untuk semua pengguna?")) return;
+      const { error } = await supabaseClient.from(TABLE_NAME).delete().eq("id", recordId);
+      if (error) {
+        console.error("Gagal menghapus rekap:", error);
+        showToast(`Gagal menghapus rekap: ${error.message}`);
+        return;
+      }
+      records = records.filter(record => record.id !== recordId);
+      renderHistory();
+      showToast("Satu rekap berhasil dihapus.");
+    });
+
+    async function initializeApp() {
+      updateClock();
+      window.setInterval(updateClock, 1000);
+      filterDateInput.value = formatDateOnly(new Date());
+      renderReportServicePicker();
+      setMarketplace("Shopee");
+      historyArea.innerHTML = '<div class="empty">Menghubungkan ke database online...</div>';
+      try {
+        await loadRecords();
+        subscribeToRealtime();
+        showToast("Database online terhubung. Data siap disinkronkan.");
+      } catch (error) {
+        console.error("Gagal menghubungkan Supabase:", error);
+        historyArea.innerHTML = '<div class="empty">Tidak dapat terhubung ke database. Periksa koneksi internet, URL/key Supabase, tabel, dan kebijakan RLS lalu muat ulang halaman.</div>';
+        showToast(`Koneksi database gagal: ${error.message || "periksa konfigurasi Supabase"}`);
+      }
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>
